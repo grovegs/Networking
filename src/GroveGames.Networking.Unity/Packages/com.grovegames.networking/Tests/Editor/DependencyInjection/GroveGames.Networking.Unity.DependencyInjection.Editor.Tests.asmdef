@@ -1,0 +1,34 @@
+{
+    "name": "GroveGames.Networking.Unity.DependencyInjection.Editor.Tests",
+    "rootNamespace": "GroveGames.Networking.Unity.DependencyInjection.Editor.Tests",
+    "references": [
+        "GroveGames.Networking.Unity",
+        "GroveGames.Networking.Unity.DependencyInjection",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll",
+        "GroveGames.Networking.dll",
+        "GroveGames.DependencyInjection.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS",
+        "GROVEGAMES_DEPENDENCYINJECTION"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.grovegames.dependencyinjection",
+            "expression": "0.11.0",
+            "define": "GROVEGAMES_DEPENDENCYINJECTION"
+        }
+    ],
+    "noEngineReferences": false
+}

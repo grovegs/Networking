@@ -1,0 +1,18 @@
+{
+    "name": "GroveGames.Networking.Unity.Testing",
+    "rootNamespace": "GroveGames.Networking.Testing",
+    "references": [],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "GroveGames.Networking.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}
