@@ -1,5 +1,6 @@
 using System;
 using System.Buffers;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Unity.Collections;
@@ -13,6 +14,17 @@ namespace GroveGames.Networking.Unity
         private const string BearerPrefix = "Bearer ";
 
         private static readonly Action<object> s_abort = state => ((UnityWebRequest)state).Abort();
+
+        private readonly Stack<UnityHttpCompletion> _completions;
+        private string? _accessToken;
+        private string _authorization;
+
+        public UnityHttpTransport()
+        {
+            _completions = new Stack<UnityHttpCompletion>();
+            _accessToken = null;
+            _authorization = "";
+        }
 
         public async ValueTask<HttpTransportResult> SendAsync(HttpTransportRequest request, IBufferWriter<byte> response, CancellationToken cancellationToken)
         {
@@ -38,17 +50,26 @@ namespace GroveGames.Networking.Unity
 
             if (request.AccessToken != null)
             {
-                webRequest.SetRequestHeader("Authorization", BearerPrefix + request.AccessToken);
+                if (request.AccessToken != _accessToken)
+                {
+                    _accessToken = request.AccessToken;
+                    _authorization = BearerPrefix + request.AccessToken;
+                }
+
+                webRequest.SetRequestHeader("Authorization", _authorization);
             }
 
             var startedAt = Time.realtimeSinceStartupAsDouble;
-            var completion = new TaskCompletionSource<bool>();
-            webRequest.SendWebRequest().completed += _ => completion.TrySetResult(true);
+            var completion = _completions.Count > 0 ? _completions.Pop() : new UnityHttpCompletion();
+            webRequest.SendWebRequest().completed += completion.Completed;
 
             using (cancellationToken.Register(s_abort, webRequest))
             {
-                await completion.Task;
+                await completion.WaitAsync();
             }
+
+            completion.Reset();
+            _completions.Push(completion);
 
             if (cancellationToken.IsCancellationRequested)
             {

@@ -1,4 +1,6 @@
-﻿using GroveGames.Serialization;
+﻿using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
+using GroveGames.Serialization;
 
 namespace GroveGames.Networking;
 
@@ -13,6 +15,7 @@ public sealed class HttpClient : IHttpClient
     private readonly string _mediaType;
     private readonly INetworkingSettings _settings;
     private readonly IAccessTokenSource? _accessTokenSource;
+    private readonly ConcurrentQueue<PooledBufferWriter> _writers;
 
     public HttpClient(IHttpTransport transport, ISerializer serializer, string mediaType, INetworkingSettings settings, IAccessTokenSource? accessTokenSource)
     {
@@ -26,6 +29,7 @@ public sealed class HttpClient : IHttpClient
         _mediaType = mediaType;
         _settings = settings;
         _accessTokenSource = accessTokenSource;
+        _writers = new ConcurrentQueue<PooledBufferWriter>();
     }
 
     public ValueTask<HttpResult<TResponse>> GetAsync<TResponse>(string path, CancellationToken cancellationToken)
@@ -39,7 +43,7 @@ public sealed class HttpClient : IHttpClient
     {
         ArgumentNullException.ThrowIfNull(path);
 
-        var body = new PooledBufferWriter();
+        var body = RentWriter();
         _serializer.Serialize(request, body);
         return SendAsync<TResponse>(HttpVerb.Post, path, body, cancellationToken);
     }
@@ -48,31 +52,29 @@ public sealed class HttpClient : IHttpClient
     {
         ArgumentNullException.ThrowIfNull(path);
 
-        var body = new PooledBufferWriter();
+        var body = RentWriter();
         _serializer.Serialize(request, body);
         return SendAsync<TResponse>(HttpVerb.Put, path, body, cancellationToken);
     }
 
+#if NET
+    [AsyncMethodBuilder(typeof(PoolingAsyncValueTaskMethodBuilder<>))]
+#endif
     private async ValueTask<HttpResult<TResponse>> SendAsync<TResponse>(HttpVerb verb, string path, PooledBufferWriter? body, CancellationToken cancellationToken)
     {
-        var response = new PooledBufferWriter();
-        var result = await SendAsync<TResponse>(verb, _settings.HttpBaseAddress + path, body, response, cancellationToken);
-        response.Release();
-        body?.Release();
-        return result;
-    }
-
-    private async ValueTask<HttpResult<TResponse>> SendAsync<TResponse>(HttpVerb verb, string url, PooledBufferWriter? body, PooledBufferWriter response, CancellationToken cancellationToken)
-    {
+        var url = _settings.HttpBaseAddress + path;
+        var response = RentWriter();
         var isRepeatable = verb != HttpVerb.Post;
         var attempt = 1;
         var isRenewed = false;
+        HttpResult<TResponse> result;
 
         while (true)
         {
             if (cancellationToken.IsCancellationRequested)
             {
-                return new HttpResult<TResponse>(default, HttpError.Cancelled, 0);
+                result = new HttpResult<TResponse>(default, HttpError.Cancelled, 0);
+                break;
             }
 
             var accessToken = _accessTokenSource == null ? null : await _accessTokenSource.GetTokenAsync(cancellationToken);
@@ -82,7 +84,8 @@ public sealed class HttpClient : IHttpClient
 
             if (sent.Error == HttpError.Cancelled)
             {
-                return new HttpResult<TResponse>(default, HttpError.Cancelled, 0);
+                result = new HttpResult<TResponse>(default, HttpError.Cancelled, 0);
+                break;
             }
 
             if (sent.Error == HttpError.None && sent.Status == Unauthorized && accessToken != null && !isRenewed)
@@ -106,16 +109,39 @@ public sealed class HttpClient : IHttpClient
 
             if (sent.Error != HttpError.None)
             {
-                return new HttpResult<TResponse>(default, sent.Error, 0);
+                result = new HttpResult<TResponse>(default, sent.Error, 0);
             }
-
-            if (sent.Status < 200 || sent.Status > 299)
+            else if (sent.Status < 200 || sent.Status > 299)
             {
-                return new HttpResult<TResponse>(default, HttpError.Refused, sent.Status);
+                result = new HttpResult<TResponse>(default, HttpError.Refused, sent.Status);
+            }
+            else
+            {
+                result = Read<TResponse>(response.WrittenMemory, sent.Status);
             }
 
-            return Read<TResponse>(response.WrittenMemory, sent.Status);
+            break;
         }
+
+        ReturnWriter(response);
+
+        if (body != null)
+        {
+            ReturnWriter(body);
+        }
+
+        return result;
+    }
+
+    private PooledBufferWriter RentWriter()
+    {
+        return _writers.TryDequeue(out var writer) ? writer : new PooledBufferWriter();
+    }
+
+    private void ReturnWriter(PooledBufferWriter writer)
+    {
+        writer.Release();
+        _writers.Enqueue(writer);
     }
 
     private HttpResult<TResponse> Read<TResponse>(ReadOnlyMemory<byte> data, int status)
