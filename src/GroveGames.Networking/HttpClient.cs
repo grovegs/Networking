@@ -66,8 +66,8 @@ public sealed class HttpClient : IHttpClient
         var response = RentWriter();
         var isRepeatable = verb != HttpVerb.Post;
         var attempt = 1;
-        var isRenewed = false;
-        string? renewedToken = null;
+        var isRefreshed = false;
+        string? refreshedToken = null;
         HttpResult<TResponse> result;
 
         while (true)
@@ -78,8 +78,8 @@ public sealed class HttpClient : IHttpClient
                 break;
             }
 
-            var accessToken = renewedToken;
-            renewedToken = null;
+            var accessToken = refreshedToken;
+            refreshedToken = null;
 
             if (accessToken == null && _accessTokenSource != null)
             {
@@ -104,20 +104,20 @@ public sealed class HttpClient : IHttpClient
                 break;
             }
 
-            if (sent.Error == HttpError.None && sent.Status == Unauthorized && accessToken != null && !isRenewed)
+            if (sent.Error == HttpError.None && sent.Status == Unauthorized && accessToken != null && !isRefreshed)
             {
-                isRenewed = true;
-                var renewed = await _accessTokenSource!.RenewAsync(accessToken, cancellationToken);
+                isRefreshed = true;
+                var refreshed = await _accessTokenSource!.RefreshAsync(accessToken, cancellationToken);
 
-                if (renewed.Error == HttpError.None && renewed.Token != null)
+                if (refreshed.Error == HttpError.None && refreshed.Token != null)
                 {
-                    renewedToken = renewed.Token;
+                    refreshedToken = refreshed.Token;
                     continue;
                 }
 
-                if (renewed.Error != HttpError.None && renewed.Error != HttpError.Refused)
+                if (refreshed.Error != HttpError.None && refreshed.Error != HttpError.Refused)
                 {
-                    result = new HttpResult<TResponse>(default, renewed.Error, 0);
+                    result = new HttpResult<TResponse>(default, refreshed.Error, 0);
                     break;
                 }
             }

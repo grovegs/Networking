@@ -56,7 +56,7 @@ namespace GroveGames.Networking.Unity.DependencyInjection.Editor.Tests
                 return new ValueTask<AccessTokenResult>(new AccessTokenResult("token", HttpError.None));
             }
 
-            public ValueTask<AccessTokenResult> RenewAsync(string refusedToken, CancellationToken cancellationToken)
+            public ValueTask<AccessTokenResult> RefreshAsync(string refusedToken, CancellationToken cancellationToken)
             {
                 return new ValueTask<AccessTokenResult>(new AccessTokenResult(null, HttpError.Refused));
             }

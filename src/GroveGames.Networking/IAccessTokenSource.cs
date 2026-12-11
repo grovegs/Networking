@@ -3,5 +3,5 @@
 public interface IAccessTokenSource
 {
     public ValueTask<AccessTokenResult> GetTokenAsync(CancellationToken cancellationToken);
-    public ValueTask<AccessTokenResult> RenewAsync(string refusedToken, CancellationToken cancellationToken);
+    public ValueTask<AccessTokenResult> RefreshAsync(string refusedToken, CancellationToken cancellationToken);
 }

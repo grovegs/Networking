@@ -188,7 +188,7 @@ public sealed class HttpClientTests
     }
 
     [Fact]
-    public async Task PostAsync_UnauthorizedAndRenewed_SendsOnceMoreWithNewToken()
+    public async Task PostAsync_UnauthorizedAndRefreshed_SendsOnceMoreWithNewToken()
     {
         var transport = new FakeHttpTransport();
         transport.Answer(401, Array.Empty<byte>());
@@ -205,7 +205,7 @@ public sealed class HttpClientTests
     }
 
     [Fact]
-    public async Task GetAsync_UnauthorizedAndNotRenewed_ReturnsRefused()
+    public async Task GetAsync_UnauthorizedAndNotRefreshed_ReturnsRefused()
     {
         var transport = new FakeHttpTransport();
         transport.Answer(401, Array.Empty<byte>());
@@ -221,7 +221,7 @@ public sealed class HttpClientTests
     }
 
     [Fact]
-    public async Task GetAsync_UnauthorizedAgainAfterRenewal_RenewsOnlyOnce()
+    public async Task GetAsync_UnauthorizedAgainAfterRefresh_RefreshesOnlyOnce()
     {
         var transport = new FakeHttpTransport();
         transport.Answer(401, Array.Empty<byte>());
@@ -238,7 +238,7 @@ public sealed class HttpClientTests
     }
 
     [Fact]
-    public async Task GetAsync_UnauthorizedWithoutToken_DoesNotRenew()
+    public async Task GetAsync_UnauthorizedWithoutToken_DoesNotRefresh()
     {
         var transport = new FakeHttpTransport();
         transport.Answer(401, Array.Empty<byte>());
@@ -269,7 +269,7 @@ public sealed class HttpClientTests
     }
 
     [Fact]
-    public async Task GetAsync_RenewalFailsWithoutConnection_ReturnsNoConnection()
+    public async Task GetAsync_RefreshFailsWithoutConnection_ReturnsNoConnection()
     {
         var transport = new FakeHttpTransport();
         transport.Answer(401, Array.Empty<byte>());
@@ -284,7 +284,7 @@ public sealed class HttpClientTests
     }
 
     [Fact]
-    public async Task GetAsync_RenewalRefused_ReturnsRefusedWithTheStatus()
+    public async Task GetAsync_RefreshRefused_ReturnsRefusedWithTheStatus()
     {
         var transport = new FakeHttpTransport();
         transport.Answer(401, Array.Empty<byte>());
@@ -299,7 +299,7 @@ public sealed class HttpClientTests
     }
 
     [Fact]
-    public async Task GetAsync_Renewed_SendsTheRenewedTokenWithoutAskingAgain()
+    public async Task GetAsync_Refreshed_SendsTheRefreshedTokenWithoutAskingAgain()
     {
         var transport = new FakeHttpTransport();
         transport.Answer(401, Array.Empty<byte>());
