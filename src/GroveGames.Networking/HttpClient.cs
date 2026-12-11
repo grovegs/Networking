@@ -67,6 +67,7 @@ public sealed class HttpClient : IHttpClient
         var isRepeatable = verb != HttpVerb.Post;
         var attempt = 1;
         var isRenewed = false;
+        string? renewedToken = null;
         HttpResult<TResponse> result;
 
         while (true)
@@ -77,7 +78,22 @@ public sealed class HttpClient : IHttpClient
                 break;
             }
 
-            var accessToken = _accessTokenSource == null ? null : await _accessTokenSource.GetTokenAsync(cancellationToken);
+            var accessToken = renewedToken;
+            renewedToken = null;
+
+            if (accessToken == null && _accessTokenSource != null)
+            {
+                var token = await _accessTokenSource.GetTokenAsync(cancellationToken);
+
+                if (token.Error != HttpError.None)
+                {
+                    result = new HttpResult<TResponse>(default, token.Error, 0);
+                    break;
+                }
+
+                accessToken = token.Token;
+            }
+
             var request = new HttpTransportRequest(verb, url, body == null ? ReadOnlyMemory<byte>.Empty : body.WrittenMemory, _mediaType, accessToken, _settings.HttpTimeoutSeconds);
             response.Clear();
             var sent = await _transport.SendAsync(request, response, cancellationToken);
@@ -91,10 +107,18 @@ public sealed class HttpClient : IHttpClient
             if (sent.Error == HttpError.None && sent.Status == Unauthorized && accessToken != null && !isRenewed)
             {
                 isRenewed = true;
+                var renewed = await _accessTokenSource!.RenewAsync(accessToken, cancellationToken);
 
-                if (await _accessTokenSource!.RenewAsync(accessToken, cancellationToken))
+                if (renewed.Error == HttpError.None && renewed.Token != null)
                 {
+                    renewedToken = renewed.Token;
                     continue;
+                }
+
+                if (renewed.Error != HttpError.None && renewed.Error != HttpError.Refused)
+                {
+                    result = new HttpResult<TResponse>(default, renewed.Error, 0);
+                    break;
                 }
             }
 

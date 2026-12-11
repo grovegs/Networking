@@ -251,6 +251,69 @@ public sealed class HttpClientTests
         Assert.Empty(source.RefusedTokens);
     }
 
+    [Theory]
+    [InlineData(HttpError.NoConnection)]
+    [InlineData(HttpError.Timeout)]
+    public async Task GetAsync_TokenSourceFails_ReturnsItsErrorWithoutSending(HttpError error)
+    {
+        var transport = new FakeHttpTransport();
+        var source = new FakeAccessTokenSource(null, null, error, HttpError.None);
+        var client = Client(transport, source);
+
+        var result = await client.GetAsync<Message>("/messages/1", TestContext.Current.CancellationToken);
+
+        Assert.Equal(error, result.Error);
+        Assert.Equal(0, result.Status);
+        Assert.Empty(transport.SentRequests);
+        Assert.Equal(1, source.TokenCalls);
+    }
+
+    [Fact]
+    public async Task GetAsync_RenewalFailsWithoutConnection_ReturnsNoConnection()
+    {
+        var transport = new FakeHttpTransport();
+        transport.Answer(401, Array.Empty<byte>());
+        var source = new FakeAccessTokenSource("old", "new", HttpError.None, HttpError.NoConnection);
+        var client = Client(transport, source);
+
+        var result = await client.GetAsync<Message>("/messages/1", TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpError.NoConnection, result.Error);
+        Assert.Equal(0, result.Status);
+        Assert.Single(transport.SentRequests);
+    }
+
+    [Fact]
+    public async Task GetAsync_RenewalRefused_ReturnsRefusedWithTheStatus()
+    {
+        var transport = new FakeHttpTransport();
+        transport.Answer(401, Array.Empty<byte>());
+        var source = new FakeAccessTokenSource("old", "new", HttpError.None, HttpError.Refused);
+        var client = Client(transport, source);
+
+        var result = await client.GetAsync<Message>("/messages/1", TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpError.Refused, result.Error);
+        Assert.Equal(401, result.Status);
+        Assert.Single(transport.SentRequests);
+    }
+
+    [Fact]
+    public async Task GetAsync_Renewed_SendsTheRenewedTokenWithoutAskingAgain()
+    {
+        var transport = new FakeHttpTransport();
+        transport.Answer(401, Array.Empty<byte>());
+        transport.Answer(200, Bytes(new Message("x", 1)));
+        var source = new FakeAccessTokenSource("old", "new");
+        var client = Client(transport, source);
+
+        var result = await client.GetAsync<Message>("/messages/1", TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpError.None, result.Error);
+        Assert.Equal("new", transport.SentRequests[1].AccessToken);
+        Assert.Equal(1, source.TokenCalls);
+    }
+
     [Fact]
     public async Task GetAsync_AlreadyCancelled_SendsNothing()
     {

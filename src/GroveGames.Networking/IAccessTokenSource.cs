@@ -2,6 +2,6 @@
 
 public interface IAccessTokenSource
 {
-    public ValueTask<string?> GetTokenAsync(CancellationToken cancellationToken);
-    public ValueTask<bool> RenewAsync(string refusedToken, CancellationToken cancellationToken);
+    public ValueTask<AccessTokenResult> GetTokenAsync(CancellationToken cancellationToken);
+    public ValueTask<AccessTokenResult> RenewAsync(string refusedToken, CancellationToken cancellationToken);
 }

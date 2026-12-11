@@ -50,12 +50,16 @@ Pass an `IAccessTokenSource` to send a token with every request.
 ```csharp
 public interface IAccessTokenSource
 {
-    ValueTask<string?> GetTokenAsync(CancellationToken cancellationToken);
-    ValueTask<bool> RenewAsync(string refusedToken, CancellationToken cancellationToken);
+    ValueTask<AccessTokenResult> GetTokenAsync(CancellationToken cancellationToken);
+    ValueTask<AccessTokenResult> RenewAsync(string refusedToken, CancellationToken cancellationToken);
 }
 ```
 
-`GetTokenAsync` returns the token to send, or `null` to send none. When the server answers `401`, the client calls `RenewAsync` with the token that was refused and, if it returns `true`, sends the request once more, whatever the verb. Several requests can be refused at the same time; compare `refusedToken` with the current token so that only the first one renews.
+An `AccessTokenResult` is a token and an `HttpError`.
+
+`GetTokenAsync` returns the token to send, or no token to send none. When it returns an error, for example `NoConnection` because signing in could not reach the server, nothing is sent and the call returns that error.
+
+When the server answers `401`, the client calls `RenewAsync` with the token that was refused. A new token is sent once more with the same request, whatever the verb. No token, or the error `Refused`, returns the `401` as it is; any other error is returned in its place. Several requests can be refused at the same time; compare `refusedToken` with the current token so that only the first one renews.
 
 ### Settings
 

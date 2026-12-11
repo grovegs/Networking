@@ -14,5 +14,6 @@ Rules for game code that uses this package. They hold in every game. The API is 
 - Pass a `CancellationToken` that ends with the screen or scene that asked, so an answer never reaches something already closed.
 - A path starts with `/`. The base address comes from settings; never write a full address in a call.
 - `POST` is sent once. If a lost answer matters, make the call safe to repeat on the server or ask the server what happened; do not loop around `PostAsync`.
-- An `IAccessTokenSource` renews one at a time: in `RenewAsync`, if `refusedToken` is no longer the current token, another request already renewed it, so return `true` without renewing again.
+- An `IAccessTokenSource` renews one at a time: in `RenewAsync`, if `refusedToken` is no longer the current token, another request already renewed it, so return the current token without renewing again.
+- An `IAccessTokenSource` that cannot reach the server returns that error, never a missing token: the caller must be able to tell being offline from being refused.
 - In tests use `FakeHttpClient`: `Answer` a path with a value, `Fail` it with an error, and assert on `SentPaths` and `SentRequests`.
