@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src\GroveGames.Networking\GroveGames.Networking.csproj" />
+  <Project Path="tests\GroveGames.Networking.Tests\GroveGames.Networking.Tests.csproj" />
+</Solution>

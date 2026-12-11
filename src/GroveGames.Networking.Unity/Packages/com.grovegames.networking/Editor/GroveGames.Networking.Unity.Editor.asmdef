@@ -1,0 +1,21 @@
+{
+    "name": "GroveGames.Networking.Unity.Editor",
+    "rootNamespace": "GroveGames.Networking.Unity.Editor",
+    "references": [
+        "GroveGames.Networking.Unity"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "GroveGames.Networking.dll",
+        "GroveGames.Serialization.dll"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

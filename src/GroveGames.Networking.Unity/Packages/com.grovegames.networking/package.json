@@ -1,0 +1,19 @@
+{
+  "name": "com.grovegames.networking",
+  "version": "0.0.0",
+  "displayName": "GroveGames.Networking",
+  "description": "HTTP request and response client with pluggable engine transports",
+  "unity": "6000.7",
+  "documentationUrl": "https://github.com/grovegs/Networking",
+  "changelogUrl": "https://github.com/grovegs/Networking/releases",
+  "licensesUrl": "https://github.com/grovegs/Networking/blob/main/LICENSE",
+  "keywords": [
+    "networking",
+    "http",
+    "client"
+  ],
+  "author": {
+    "name": "Grove Games",
+    "url": "https://github.com/grovegs"
+  }
+}
