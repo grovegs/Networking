@@ -15,13 +15,13 @@ namespace GroveGames.Networking.Unity
 
         private static readonly Action<object> s_abort = state => ((UnityWebRequest)state).Abort();
 
-        private readonly Stack<UnityHttpCompletion> _completions;
+        private readonly Stack<UnityHttpTransportCompletion> _completions;
         private string? _accessToken;
         private string _authorization;
 
         public UnityHttpTransport()
         {
-            _completions = new Stack<UnityHttpCompletion>();
+            _completions = new Stack<UnityHttpTransportCompletion>();
             _accessToken = null;
             _authorization = "";
         }
@@ -60,7 +60,7 @@ namespace GroveGames.Networking.Unity
             }
 
             var startedAt = Time.realtimeSinceStartupAsDouble;
-            var completion = _completions.Count > 0 ? _completions.Pop() : new UnityHttpCompletion();
+            var completion = _completions.Count > 0 ? _completions.Pop() : new UnityHttpTransportCompletion();
             webRequest.SendWebRequest().completed += completion.Completed;
 
             using (cancellationToken.Register(s_abort, webRequest))

@@ -1,6 +1,5 @@
 using System;
 using GroveGames.DependencyInjection;
-using GroveGames.Serialization;
 
 namespace GroveGames.Networking.Unity
 {
@@ -13,14 +12,12 @@ namespace GroveGames.Networking.Unity
 
         public static IContainerBuilder AddHttpClient(this IContainerBuilder builder, INetworkingSettings settings)
         {
-            builder.AddSingleton<IHttpTransport, UnityHttpTransport>();
-            return builder.AddSingleton<IHttpClient>(resolver => new HttpClient(resolver.Resolve<IHttpTransport>(), new MessagePackSerializer(), HttpMediaType.MessagePack, settings, null));
+            return builder.AddSingleton<IHttpClient>(resolver => new UnityHttpClient(settings));
         }
 
         public static IContainerBuilder AddHttpClient(this IContainerBuilder builder, INetworkingSettings settings, Func<IObjectResolver, IAccessTokenSource> accessTokenSource)
         {
-            builder.AddSingleton<IHttpTransport, UnityHttpTransport>();
-            return builder.AddSingleton<IHttpClient>(resolver => new HttpClient(resolver.Resolve<IHttpTransport>(), new MessagePackSerializer(), HttpMediaType.MessagePack, settings, accessTokenSource(resolver)));
+            return builder.AddSingleton<IHttpClient>(resolver => new UnityHttpClient(settings, accessTokenSource(resolver)));
         }
     }
 }

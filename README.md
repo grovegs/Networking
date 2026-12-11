@@ -115,10 +115,11 @@ Set the address under Project Settings > GroveGames > Networking, then create th
 ```csharp
 using GroveGames.Networking;
 using GroveGames.Networking.Unity;
-using GroveGames.Serialization;
 
-var http = new HttpClient(new UnityHttpTransport(), new MessagePackSerializer(), HttpMediaType.MessagePack, UnityNetworkingSettings.GetOrCreate(), null);
+IHttpClient http = new UnityHttpClient();
 ```
+
+`UnityHttpClient` is the shared `HttpClient` over `UnityHttpTransport`, with MessagePack bodies and the settings asset. Pass an `INetworkingSettings` to use other settings, and an `IAccessTokenSource` to send a token.
 
 Cancel a request on the main thread: cancelling aborts the `UnityWebRequest`.
 

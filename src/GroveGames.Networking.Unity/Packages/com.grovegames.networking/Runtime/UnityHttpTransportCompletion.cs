@@ -5,14 +5,14 @@ using UnityEngine;
 
 namespace GroveGames.Networking.Unity
 {
-    internal sealed class UnityHttpCompletion : IValueTaskSource
+    internal sealed class UnityHttpTransportCompletion : IValueTaskSource
     {
         private readonly Action<AsyncOperation> _completed;
         private ManualResetValueTaskSourceCore<bool> _source;
 
         public Action<AsyncOperation> Completed => _completed;
 
-        public UnityHttpCompletion()
+        public UnityHttpTransportCompletion()
         {
             _completed = Complete;
             _source = default;

@@ -8,15 +8,14 @@ namespace GroveGames.Networking.Unity.DependencyInjection.Editor.Tests
     public sealed class NetworkingContainerBuilderExtensionsTests
     {
         [Test]
-        public void AddHttpClient_Default_RegistersClientOverTheUnityTransport()
+        public void AddHttpClient_Default_RegistersTheUnityClient()
         {
             var builder = new ContainerBuilder();
 
             builder.AddHttpClient();
             var container = builder.Build();
 
-            Assert.IsInstanceOf<HttpClient>(container.Resolve<IHttpClient>());
-            Assert.IsInstanceOf<UnityHttpTransport>(container.Resolve<IHttpTransport>());
+            Assert.IsInstanceOf<UnityHttpClient>(container.Resolve<IHttpClient>());
             Assert.AreSame(container.Resolve<IHttpClient>(), container.Resolve<IHttpClient>());
         }
 
@@ -28,7 +27,7 @@ namespace GroveGames.Networking.Unity.DependencyInjection.Editor.Tests
             builder.AddHttpClient(new NetworkingSettings("https://example.test", 5f, 2, 0f));
             var container = builder.Build();
 
-            Assert.IsInstanceOf<HttpClient>(container.Resolve<IHttpClient>());
+            Assert.IsInstanceOf<UnityHttpClient>(container.Resolve<IHttpClient>());
         }
 
         [Test]
@@ -46,7 +45,7 @@ namespace GroveGames.Networking.Unity.DependencyInjection.Editor.Tests
             });
             var container = builder.Build();
 
-            Assert.IsInstanceOf<HttpClient>(container.Resolve<IHttpClient>());
+            Assert.IsInstanceOf<UnityHttpClient>(container.Resolve<IHttpClient>());
             Assert.AreEqual(1, resolved);
         }
 
