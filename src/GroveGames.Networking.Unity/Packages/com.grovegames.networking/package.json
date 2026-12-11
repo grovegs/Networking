@@ -1,6 +1,6 @@
 {
   "name": "com.grovegames.networking",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "displayName": "GroveGames.Networking",
   "description": "HTTP request and response client with pluggable engine transports",
   "unity": "6000.7",
