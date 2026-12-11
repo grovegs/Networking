@@ -66,7 +66,8 @@ public sealed class HttpClient : IHttpClient
         var response = RentWriter();
         var isRepeatable = verb != HttpVerb.Post;
         var attempt = 1;
-        var isRenewed = false;
+        var isRefreshed = false;
+        string? refreshedToken = null;
         HttpResult<TResponse> result;
 
         while (true)
@@ -77,7 +78,22 @@ public sealed class HttpClient : IHttpClient
                 break;
             }
 
-            var accessToken = _accessTokenSource == null ? null : await _accessTokenSource.GetTokenAsync(cancellationToken);
+            var accessToken = refreshedToken;
+            refreshedToken = null;
+
+            if (accessToken == null && _accessTokenSource != null)
+            {
+                var token = await _accessTokenSource.GetTokenAsync(cancellationToken);
+
+                if (token.Error != HttpError.None)
+                {
+                    result = new HttpResult<TResponse>(default, token.Error, 0);
+                    break;
+                }
+
+                accessToken = token.Token;
+            }
+
             var request = new HttpTransportRequest(verb, url, body == null ? ReadOnlyMemory<byte>.Empty : body.WrittenMemory, _mediaType, accessToken, _settings.HttpTimeoutSeconds);
             response.Clear();
             var sent = await _transport.SendAsync(request, response, cancellationToken);
@@ -88,13 +104,21 @@ public sealed class HttpClient : IHttpClient
                 break;
             }
 
-            if (sent.Error == HttpError.None && sent.Status == Unauthorized && accessToken != null && !isRenewed)
+            if (sent.Error == HttpError.None && sent.Status == Unauthorized && accessToken != null && !isRefreshed)
             {
-                isRenewed = true;
+                isRefreshed = true;
+                var refreshed = await _accessTokenSource!.RefreshAsync(accessToken, cancellationToken);
 
-                if (await _accessTokenSource!.RenewAsync(accessToken, cancellationToken))
+                if (refreshed.Error == HttpError.None && refreshed.Token != null)
                 {
+                    refreshedToken = refreshed.Token;
                     continue;
+                }
+
+                if (refreshed.Error != HttpError.None && refreshed.Error != HttpError.Refused)
+                {
+                    result = new HttpResult<TResponse>(default, refreshed.Error, 0);
+                    break;
                 }
             }
 

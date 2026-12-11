@@ -188,7 +188,7 @@ public sealed class HttpClientTests
     }
 
     [Fact]
-    public async Task PostAsync_UnauthorizedAndRenewed_SendsOnceMoreWithNewToken()
+    public async Task PostAsync_UnauthorizedAndRefreshed_SendsOnceMoreWithNewToken()
     {
         var transport = new FakeHttpTransport();
         transport.Answer(401, Array.Empty<byte>());
@@ -205,7 +205,7 @@ public sealed class HttpClientTests
     }
 
     [Fact]
-    public async Task GetAsync_UnauthorizedAndNotRenewed_ReturnsRefused()
+    public async Task GetAsync_UnauthorizedAndNotRefreshed_ReturnsRefused()
     {
         var transport = new FakeHttpTransport();
         transport.Answer(401, Array.Empty<byte>());
@@ -221,7 +221,7 @@ public sealed class HttpClientTests
     }
 
     [Fact]
-    public async Task GetAsync_UnauthorizedAgainAfterRenewal_RenewsOnlyOnce()
+    public async Task GetAsync_UnauthorizedAgainAfterRefresh_RefreshesOnlyOnce()
     {
         var transport = new FakeHttpTransport();
         transport.Answer(401, Array.Empty<byte>());
@@ -238,7 +238,7 @@ public sealed class HttpClientTests
     }
 
     [Fact]
-    public async Task GetAsync_UnauthorizedWithoutToken_DoesNotRenew()
+    public async Task GetAsync_UnauthorizedWithoutToken_DoesNotRefresh()
     {
         var transport = new FakeHttpTransport();
         transport.Answer(401, Array.Empty<byte>());
@@ -249,6 +249,69 @@ public sealed class HttpClientTests
 
         Assert.Equal(401, result.Status);
         Assert.Empty(source.RefusedTokens);
+    }
+
+    [Theory]
+    [InlineData(HttpError.NoConnection)]
+    [InlineData(HttpError.Timeout)]
+    public async Task GetAsync_TokenSourceFails_ReturnsItsErrorWithoutSending(HttpError error)
+    {
+        var transport = new FakeHttpTransport();
+        var source = new FakeAccessTokenSource(null, null, error, HttpError.None);
+        var client = Client(transport, source);
+
+        var result = await client.GetAsync<Message>("/messages/1", TestContext.Current.CancellationToken);
+
+        Assert.Equal(error, result.Error);
+        Assert.Equal(0, result.Status);
+        Assert.Empty(transport.SentRequests);
+        Assert.Equal(1, source.TokenCalls);
+    }
+
+    [Fact]
+    public async Task GetAsync_RefreshFailsWithoutConnection_ReturnsNoConnection()
+    {
+        var transport = new FakeHttpTransport();
+        transport.Answer(401, Array.Empty<byte>());
+        var source = new FakeAccessTokenSource("old", "new", HttpError.None, HttpError.NoConnection);
+        var client = Client(transport, source);
+
+        var result = await client.GetAsync<Message>("/messages/1", TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpError.NoConnection, result.Error);
+        Assert.Equal(0, result.Status);
+        Assert.Single(transport.SentRequests);
+    }
+
+    [Fact]
+    public async Task GetAsync_RefreshRefused_ReturnsRefusedWithTheStatus()
+    {
+        var transport = new FakeHttpTransport();
+        transport.Answer(401, Array.Empty<byte>());
+        var source = new FakeAccessTokenSource("old", "new", HttpError.None, HttpError.Refused);
+        var client = Client(transport, source);
+
+        var result = await client.GetAsync<Message>("/messages/1", TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpError.Refused, result.Error);
+        Assert.Equal(401, result.Status);
+        Assert.Single(transport.SentRequests);
+    }
+
+    [Fact]
+    public async Task GetAsync_Refreshed_SendsTheRefreshedTokenWithoutAskingAgain()
+    {
+        var transport = new FakeHttpTransport();
+        transport.Answer(401, Array.Empty<byte>());
+        transport.Answer(200, Bytes(new Message("x", 1)));
+        var source = new FakeAccessTokenSource("old", "new");
+        var client = Client(transport, source);
+
+        var result = await client.GetAsync<Message>("/messages/1", TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpError.None, result.Error);
+        Assert.Equal("new", transport.SentRequests[1].AccessToken);
+        Assert.Equal(1, source.TokenCalls);
     }
 
     [Fact]

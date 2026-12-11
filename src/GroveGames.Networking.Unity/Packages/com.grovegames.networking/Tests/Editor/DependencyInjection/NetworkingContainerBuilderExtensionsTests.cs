@@ -51,14 +51,14 @@ namespace GroveGames.Networking.Unity.DependencyInjection.Editor.Tests
 
         private sealed class FakeAccessTokenSource : IAccessTokenSource
         {
-            public ValueTask<string?> GetTokenAsync(CancellationToken cancellationToken)
+            public ValueTask<AccessTokenResult> GetTokenAsync(CancellationToken cancellationToken)
             {
-                return new ValueTask<string?>("token");
+                return new ValueTask<AccessTokenResult>(new AccessTokenResult("token", HttpError.None));
             }
 
-            public ValueTask<bool> RenewAsync(string refusedToken, CancellationToken cancellationToken)
+            public ValueTask<AccessTokenResult> RefreshAsync(string refusedToken, CancellationToken cancellationToken)
             {
-                return new ValueTask<bool>(false);
+                return new ValueTask<AccessTokenResult>(new AccessTokenResult(null, HttpError.Refused));
             }
         }
     }

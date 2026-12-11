@@ -12,7 +12,7 @@ HTTP request and response client with pluggable engine transports
 - One client for request and response calls: `GetAsync`, `PostAsync` and `PutAsync` return a result to check, never an exception for a failed request
 - Bodies are written and read with GroveGames.Serialization (MessagePack by default)
 - Sends again after a network failure or a `502`, `503` or `504` answer, for `GET` and `PUT` only
-- An optional access token source attaches a token and is asked to renew it when the server answers `401`
+- An optional access token source attaches a token and is asked to refresh it when the server answers `401`
 - The engine only carries bytes: Unity uses `UnityWebRequest`, another engine implements one small interface
 - A fake client for game tests
 
@@ -50,12 +50,16 @@ Pass an `IAccessTokenSource` to send a token with every request.
 ```csharp
 public interface IAccessTokenSource
 {
-    ValueTask<string?> GetTokenAsync(CancellationToken cancellationToken);
-    ValueTask<bool> RenewAsync(string refusedToken, CancellationToken cancellationToken);
+    ValueTask<AccessTokenResult> GetTokenAsync(CancellationToken cancellationToken);
+    ValueTask<AccessTokenResult> RefreshAsync(string refusedToken, CancellationToken cancellationToken);
 }
 ```
 
-`GetTokenAsync` returns the token to send, or `null` to send none. When the server answers `401`, the client calls `RenewAsync` with the token that was refused and, if it returns `true`, sends the request once more, whatever the verb. Several requests can be refused at the same time; compare `refusedToken` with the current token so that only the first one renews.
+An `AccessTokenResult` is a token and an `HttpError`.
+
+`GetTokenAsync` returns the token to send, or no token to send none. When it returns an error, for example `NoConnection` because signing in could not reach the server, nothing is sent and the call returns that error.
+
+When the server answers `401`, the client calls `RefreshAsync` with the token that was refused. A new token is sent once more with the same request, whatever the verb. No token, or the error `Refused`, returns the `401` as it is; any other error is returned in its place. Several requests can be refused at the same time; compare `refusedToken` with the current token so that only the first one refreshes.
 
 ### Settings
 
