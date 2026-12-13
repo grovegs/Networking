@@ -7,5 +7,6 @@ public enum HttpError : byte
     NoConnection,
     Timeout,
     Refused,
-    InvalidResponse
+    InvalidResponse,
+    NoAccessToken
 }
