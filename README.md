@@ -127,6 +127,14 @@ IHttpClient http = new UnityHttpClient();
 
 Cancel a request on the main thread: cancelling aborts the `UnityWebRequest`.
 
+### Settings per build profile
+
+A build profile can carry its own copy of the settings, for example another address for development builds. Under Project Settings > GroveGames > Networking, the Build Profile Overrides section lists the project's build profiles: add an override to a profile and edit its values there.
+
+- A build made with a profile uses that profile's override. A profile without one uses the settings above.
+- In the editor, the active profile's override is used.
+- The override is stored inside the build profile asset.
+
 ### GroveGames.DependencyInjection
 
 ```csharp
@@ -135,7 +143,7 @@ builder.AddHttpClient(settings);
 builder.AddHttpClient(settings, resolver => resolver.Resolve<IAccessTokenSource>());
 ```
 
-The first uses the settings asset. Pass your own `NetworkingSettings` when the address differs per environment.
+The first uses the settings asset, or the build profile's override when it has one.
 
 ### Testing
 

@@ -21,6 +21,13 @@ namespace GroveGames.Networking.Unity
         public static UnityNetworkingSettings GetOrCreate()
         {
 #if UNITY_EDITOR
+            var profileSettings = UnityEditor.Build.Profile.BuildProfile.GetActiveComponent<UnityNetworkingSettings>();
+
+            if (profileSettings != null)
+            {
+                return profileSettings;
+            }
+
             if (UnityEditor.EditorBuildSettings.TryGetConfigObject(ConfigName, out UnityNetworkingSettings settings) && settings != null)
             {
                 return settings;
