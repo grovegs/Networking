@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEditor;
+using UnityEditor.Build.Profile;
 using UnityEngine;
 
 namespace GroveGames.Networking.Unity.Editor
@@ -36,7 +37,30 @@ namespace GroveGames.Networking.Unity.Editor
             return AssetDatabase.LoadAssetAtPath<UnityNetworkingSettings>(AssetPath);
         }
 
-        private static void Preload(UnityNetworkingSettings settings)
+        public static UnityNetworkingSettings? GetOverride(BuildProfile profile)
+        {
+            return profile.GetComponent<UnityNetworkingSettings>();
+        }
+
+        public static UnityNetworkingSettings AddOverride(BuildProfile profile)
+        {
+            var settings = profile.CreateComponent<UnityNetworkingSettings>();
+            EditorUtility.CopySerialized(GetOrCreate(), settings);
+            settings.name = nameof(UnityNetworkingSettings);
+            EditorUtility.SetDirty(settings);
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssetIfDirty(profile);
+            return settings;
+        }
+
+        public static void RemoveOverride(BuildProfile profile)
+        {
+            profile.RemoveComponent<UnityNetworkingSettings>();
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssetIfDirty(profile);
+        }
+
+        public static void Preload(UnityNetworkingSettings settings)
         {
             var preloaded = PlayerSettings.GetPreloadedAssets();
             var assets = new List<Object>(preloaded.Length + 1);
