@@ -38,6 +38,7 @@ Show(result.Value);
 | `Timeout`         | No answer within `HttpTimeoutSeconds`                             |
 | `Refused`         | The server answered with a status outside 200 to 299, in `Status` |
 | `InvalidResponse` | A success answer whose body is empty or is not the format         |
+| `NoAccessToken`   | The access token source could not give a token; nothing was sent  |
 
 ### Sending again
 

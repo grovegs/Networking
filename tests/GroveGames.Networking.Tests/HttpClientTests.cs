@@ -254,6 +254,7 @@ public sealed class HttpClientTests
     [Theory]
     [InlineData(HttpError.NoConnection)]
     [InlineData(HttpError.Timeout)]
+    [InlineData(HttpError.NoAccessToken)]
     public async Task GetAsync_TokenSourceFails_ReturnsItsErrorWithoutSending(HttpError error)
     {
         var transport = new FakeHttpTransport();
