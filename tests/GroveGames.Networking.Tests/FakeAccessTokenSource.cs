@@ -32,7 +32,7 @@ internal sealed class FakeAccessTokenSource : IAccessTokenSource
         return new ValueTask<AccessTokenResult>(new AccessTokenResult(_tokenError == HttpError.None ? _token : null, _tokenError));
     }
 
-    public ValueTask<AccessTokenResult> RefreshAsync(string refusedToken, CancellationToken cancellationToken)
+    public ValueTask<AccessTokenResult> ReplaceTokenAsync(string refusedToken, CancellationToken cancellationToken)
     {
         _refusedTokens.Add(refusedToken);
 
