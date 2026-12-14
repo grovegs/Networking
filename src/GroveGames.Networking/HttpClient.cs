@@ -107,7 +107,7 @@ public sealed class HttpClient : IHttpClient
             if (sent.Error == HttpError.None && sent.Status == Unauthorized && accessToken != null && !isRefreshed)
             {
                 isRefreshed = true;
-                var refreshed = await _accessTokenSource!.RefreshAsync(accessToken, cancellationToken);
+                var refreshed = await _accessTokenSource!.ReplaceTokenAsync(accessToken, cancellationToken);
 
                 if (refreshed.Error == HttpError.None && refreshed.Token != null)
                 {
