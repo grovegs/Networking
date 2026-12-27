@@ -162,7 +162,7 @@ A path with no answer returns `NoConnection`.
 
 ### Project Structure
 
-- `src/GroveGames.Networking/` - Core .NET library (`net10.0`, `netstandard2.1`)
+- `src/GroveGames.Networking/` - Core .NET library (`net10.0`, `net9.0`, `net8.0`, `netstandard2.1`)
 - `src/GroveGames.Networking.Unity/` - Unity package
 - `tests/` - xUnit tests
 - `sandbox/` - Sample applications for testing
