@@ -1,11 +1,11 @@
 # GroveGames.Networking
 
+HTTP client in C# for games on Unity and .NET, with retries, access tokens and typed requests and responses.
+
 [![Build Status](https://github.com/grovegs/Networking/actions/workflows/release.yml/badge.svg)](https://github.com/grovegs/Networking/actions/workflows/release.yml)
 [![Checks](https://github.com/grovegs/Networking/actions/workflows/checks.yml/badge.svg)](https://github.com/grovegs/Networking/actions/workflows/checks.yml)
 [![NuGet](https://img.shields.io/nuget/v/GroveGames.Networking)](https://www.nuget.org/packages/GroveGames.Networking)
 [![Latest Release](https://img.shields.io/github/v/release/grovegs/Networking)](https://github.com/grovegs/Networking/releases/latest)
-
-HTTP request and response client with pluggable engine transports
 
 ## Features
 
