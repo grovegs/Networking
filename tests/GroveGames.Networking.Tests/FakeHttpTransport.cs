@@ -33,7 +33,48 @@ internal sealed class FakeHttpTransport : IHttpTransport
         return new ValueTask<HttpTransportResult>(new HttpTransportResult(answer.Error, answer.Status));
     }
 
-    internal readonly record struct Sent(HttpVerb Verb, string Url, byte[] Body, string MediaType, string? AccessToken, float TimeoutSeconds);
+    internal readonly struct Sent
+    {
+        private readonly HttpVerb _verb;
+        private readonly string _url;
+        private readonly byte[] _body;
+        private readonly string _mediaType;
+        private readonly string? _accessToken;
+        private readonly float _timeoutSeconds;
 
-    private readonly record struct Scripted(HttpError Error, int Status, byte[] Body);
+        public HttpVerb Verb => _verb;
+        public string Url => _url;
+        public byte[] Body => _body;
+        public string MediaType => _mediaType;
+        public string? AccessToken => _accessToken;
+        public float TimeoutSeconds => _timeoutSeconds;
+
+        public Sent(HttpVerb verb, string url, byte[] body, string mediaType, string? accessToken, float timeoutSeconds)
+        {
+            _verb = verb;
+            _url = url;
+            _body = body;
+            _mediaType = mediaType;
+            _accessToken = accessToken;
+            _timeoutSeconds = timeoutSeconds;
+        }
+    }
+
+    private readonly struct Scripted
+    {
+        private readonly HttpError _error;
+        private readonly int _status;
+        private readonly byte[] _body;
+
+        public HttpError Error => _error;
+        public int Status => _status;
+        public byte[] Body => _body;
+
+        public Scripted(HttpError error, int status, byte[] body)
+        {
+            _error = error;
+            _status = status;
+            _body = body;
+        }
+    }
 }

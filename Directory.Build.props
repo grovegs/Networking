@@ -26,8 +26,8 @@
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <PackageIcon>Icon.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <Description>HTTP request and response client with pluggable engine transports</Description>
-    <PackageTags>networking;http;client</PackageTags>
+    <Description>HTTP client in C# for games on Unity and .NET, with retries, access tokens and typed requests and responses.</Description>
+    <PackageTags>http-client;networking;unity;gamedev</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>

@@ -1,11 +1,11 @@
 # GroveGames.Networking
 
+HTTP client in C# for games on Unity and .NET, with retries, access tokens and typed requests and responses.
+
 [![Build Status](https://github.com/grovegs/Networking/actions/workflows/release.yml/badge.svg)](https://github.com/grovegs/Networking/actions/workflows/release.yml)
 [![Checks](https://github.com/grovegs/Networking/actions/workflows/checks.yml/badge.svg)](https://github.com/grovegs/Networking/actions/workflows/checks.yml)
 [![NuGet](https://img.shields.io/nuget/v/GroveGames.Networking)](https://www.nuget.org/packages/GroveGames.Networking)
 [![Latest Release](https://img.shields.io/github/v/release/grovegs/Networking)](https://github.com/grovegs/Networking/releases/latest)
-
-HTTP request and response client with pluggable engine transports
 
 ## Features
 
@@ -162,7 +162,7 @@ A path with no answer returns `NoConnection`.
 
 ### Project Structure
 
-- `src/GroveGames.Networking/` - Core .NET library (`net10.0`, `netstandard2.1`)
+- `src/GroveGames.Networking/` - Core .NET library (`net10.0`, `net9.0`, `net8.0`, `netstandard2.1`)
 - `src/GroveGames.Networking.Unity/` - Unity package
 - `tests/` - xUnit tests
 - `sandbox/` - Sample applications for testing
@@ -182,8 +182,10 @@ dotnet pack -c Release              # Create NuGet packages
 
 ## Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+Contributions are welcome. Please read the [contribution guide](https://github.com/grovegs/.github/blob/main/CONTRIBUTING.md) first.
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+Copyright © Grove Games. GroveGames.Networking is open source under the [MIT license](LICENSE).
+
+[![Grove Games](https://raw.githubusercontent.com/grovegs/.github/main/images/grove-games.svg)](https://grove.gs)
