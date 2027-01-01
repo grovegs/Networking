@@ -1,4 +1,4 @@
-﻿namespace GroveGames.Networking;
+namespace GroveGames.Networking;
 
 public sealed class NetworkingSettings : INetworkingSettings
 {
