@@ -1,4 +1,4 @@
-﻿namespace GroveGames.Networking.Tests;
+namespace GroveGames.Networking.Tests;
 
 public sealed class NetworkingSettingsTests
 {

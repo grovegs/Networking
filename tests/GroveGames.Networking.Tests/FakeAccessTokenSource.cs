@@ -1,4 +1,4 @@
-﻿namespace GroveGames.Networking.Tests;
+namespace GroveGames.Networking.Tests;
 
 internal sealed class FakeAccessTokenSource : IAccessTokenSource
 {
