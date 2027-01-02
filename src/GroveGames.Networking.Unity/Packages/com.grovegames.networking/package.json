@@ -2,7 +2,7 @@
   "name": "com.grovegames.networking",
   "version": "0.5.0",
   "displayName": "GroveGames.Networking",
-  "description": "HTTP request and response client with pluggable engine transports",
+  "description": "HTTP client in C# for games on Unity and .NET, with retries, access tokens and typed requests and responses.",
   "unity": "6000.7",
   "documentationUrl": "https://github.com/grovegs/Networking",
   "changelogUrl": "https://github.com/grovegs/Networking/releases",
