@@ -1,6 +1,6 @@
 # GroveGames.Networking
 
-HTTP client in C# for games on Unity and .NET, with retries, access tokens and typed requests and responses.
+Talk to your game server with typed requests, automatic retries and access tokens. C# for Unity and .NET.
 
 [![Build Status](https://github.com/grovegs/Networking/actions/workflows/release.yml/badge.svg)](https://github.com/grovegs/Networking/actions/workflows/release.yml)
 [![Checks](https://github.com/grovegs/Networking/actions/workflows/checks.yml/badge.svg)](https://github.com/grovegs/Networking/actions/workflows/checks.yml)

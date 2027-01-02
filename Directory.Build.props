@@ -26,7 +26,7 @@
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <PackageIcon>Icon.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <Description>HTTP client in C# for games on Unity and .NET, with retries, access tokens and typed requests and responses.</Description>
+    <Description>Talk to your game server with typed requests, automatic retries and access tokens. C# for Unity and .NET.</Description>
     <PackageTags>http-client;networking;unity;gamedev</PackageTags>
   </PropertyGroup>
 
