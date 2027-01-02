@@ -1,6 +1,6 @@
 # GroveGames.Networking
 
-Talk to your game server with typed requests, automatic retries and access tokens. C# for Unity, with an engine-free .NET core.
+Talk to your game server with typed requests, automatic retries and access tokens. C# for Unity.
 
 [![Build Status](https://github.com/grovegs/Networking/actions/workflows/release.yml/badge.svg)](https://github.com/grovegs/Networking/actions/workflows/release.yml)
 [![Checks](https://github.com/grovegs/Networking/actions/workflows/checks.yml/badge.svg)](https://github.com/grovegs/Networking/actions/workflows/checks.yml)
